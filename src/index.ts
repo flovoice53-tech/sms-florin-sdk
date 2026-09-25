@@ -29,6 +29,10 @@ export class SmsFlorinError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** Machine-readable reason, e.g. "insufficient_balance" or "no_number_available". */
+    public code?: string,
+    /** Where to add balance — only set when code is "insufficient_balance". */
+    public topUpUrl?: string,
   ) {
     super(message);
     this.name = "SmsFlorinError";
@@ -38,6 +42,8 @@ export class SmsFlorinError extends Error {
 export interface SmsFlorinClientOptions {
   /** Override the API base URL — only useful for local/self-hosted testing. */
   baseUrl?: string;
+  /** Sent as the User-Agent header, so a tool built on this SDK can identify itself. */
+  userAgent?: string;
 }
 
 /**
@@ -49,11 +55,13 @@ export interface SmsFlorinClientOptions {
 export class SmsFlorinClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
+  private readonly userAgent?: string;
 
   constructor(apiKey: string, options: SmsFlorinClientOptions = {}) {
     if (!apiKey) throw new Error("SmsFlorinClient requires an API key");
     this.apiKey = apiKey;
     this.baseUrl = (options.baseUrl ?? "https://flo-voice1.com").replace(/\/$/, "");
+    this.userAgent = options.userAgent;
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -62,16 +70,20 @@ export class SmsFlorinClient {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
         "Content-Type": "application/json",
+        ...(this.userAgent ? { "User-Agent": this.userAgent } : {}),
         ...init?.headers,
       },
     });
 
-    const data = await res.json().catch(() => null);
+    const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (!res.ok) {
+      const field = (key: string) =>
+        data && typeof data === "object" && typeof data[key] === "string" ? (data[key] as string) : undefined;
       throw new SmsFlorinError(
-        (data && typeof data === "object" && "error" in data && String(data.error)) ||
-          `Request failed with status ${res.status}`,
+        field("error") || `Request failed with status ${res.status}`,
         res.status,
+        field("code"),
+        field("topUpUrl"),
       );
     }
     return data as T;
