@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/sms-florin.svg)](https://www.npmjs.com/package/sms-florin)
 [![bundle size](https://img.shields.io/bundlephobia/minzip/sms-florin)](https://bundlephobia.com/package/sms-florin)
 
-Official JS/TS client for the [sms-florin](https://flo-voice1.com) API — rent a real phone number and receive SMS/OTP verification codes on it programmatically. Useful for CI, QA, or automating account-creation flows without exposing a personal number.
+Official JS/TS client for the [sms-florin](https://flo-voice1.com) API — rent a real phone number and receive SMS/OTP verification codes on it programmatically. Useful for CI and QA of your own signup and verification flows, without exposing a personal number.
 
 ```bash
 npm install sms-florin
@@ -39,7 +39,8 @@ Create an account at [flo-voice1.com](https://flo-voice1.com), then generate a k
 | Method | Description |
 | --- | --- |
 | `listServices()` | List available services and their prices. |
-| `rentNumber(serviceSlug, period?)` | Rent a number (`"instant"` or `"monthly"`), debiting your balance. |
+| `rentNumber(serviceSlug, period?)` | Rent a number (`"instant"` or `"monthly"`), debiting your balance. Returns the `rentalId` and, from servers that send them, `phoneNumber`, `country`, `expiresAt`, `chargedCents` and `balanceAfterCents`. |
+| `getBalance()` | Your account balance in euro cents. |
 | `getRental(rentalId)` | Get a rental's status, phone number, and any SMS received so far. |
 | `waitForSms(rentalId, options?)` | Poll until an SMS arrives or the timeout elapses. |
 

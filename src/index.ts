@@ -25,6 +25,27 @@ export interface Rental {
   messages: SmsMessage[];
 }
 
+/**
+ * What `rentNumber` returns. Servers before 2026-12 return only `rentalId`, so
+ * every other field is optional.
+ */
+export interface RentResult {
+  rentalId: number;
+  phoneNumber?: string | null;
+  country?: string | null;
+  expiresAt?: string | null;
+  /** What this rental debited, in euro cents. */
+  chargedCents?: number | null;
+  currency?: "EUR";
+  /** Your balance right after the debit, in euro cents. */
+  balanceAfterCents?: number | null;
+}
+
+export interface Balance {
+  balanceCents: number;
+  currency: "EUR";
+}
+
 export class SmsFlorinError extends Error {
   constructor(
     message: string,
@@ -49,8 +70,8 @@ export interface SmsFlorinClientOptions {
 /**
  * Client for the sms-florin API (https://flo-voice1.com/api-access).
  * Rent a real phone number and receive SMS/OTP verification codes on it
- * programmatically — useful for CI, QA, or automating account creation
- * flows without exposing a personal number.
+ * programmatically — useful for CI and QA of your own signup and verification
+ * flows, without exposing a personal number.
  */
 export class SmsFlorinClient {
   private readonly apiKey: string;
@@ -96,11 +117,16 @@ export class SmsFlorinClient {
   }
 
   /** Rent a number for the given service, debiting your account balance. */
-  async rentNumber(serviceSlug: string, period: RentalPeriod = "instant"): Promise<{ rentalId: number }> {
-    return this.request<{ rentalId: number }>("/api/v1/rentals", {
+  async rentNumber(serviceSlug: string, period: RentalPeriod = "instant"): Promise<RentResult> {
+    return this.request<RentResult>("/api/v1/rentals", {
       method: "POST",
       body: JSON.stringify({ serviceSlug, period }),
     });
+  }
+
+  /** Your account balance, in euro cents. */
+  async getBalance(): Promise<Balance> {
+    return this.request<Balance>("/api/v1/balance");
   }
 
   /** Fetch a rental's current status, phone number, and any SMS received so far. */
