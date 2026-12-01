@@ -44,6 +44,10 @@ Create an account at [flo-voice1.com](https://flo-voice1.com), then generate a k
 | `getRental(rentalId)` | Get a rental's status, phone number, and any SMS received so far. |
 | `waitForSms(rentalId, options?)` | Poll until an SMS arrives or the timeout elapses. |
 
+## More from Flovoice SRL
+
+Built and run by [Flovoice SRL](https://flo-voice.com), a one-person company in Romania. See the rest of our developer tools and live demos there.
+
 ## License
 
 MIT
